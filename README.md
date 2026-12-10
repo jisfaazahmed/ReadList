@@ -1,113 +1,130 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# ReadList — Books & Reading Discovery App
 
-# Getting Started
+**Course:** IN3210 Mobile Applications Development — Assignment 2  
+**Index Number:** `234011`  
+**Assigned Topic:**
+- **Domain (last digit `1`):** Books & Reading (`Open Library API` + `DummyJSON Auth`)
+- **Twist (second-last digit `1`):** **Smart Search** — debounced search (`400ms`), interactive subject filter chips, and an empty state with filter reset
+- **Bonus Feature:** **Persisted Dark Mode** toggle remembered across app restarts
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+---
 
-## Step 1: Start Metro
+## Features Implemented
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+1. **Authentication & Validation (`src/features/auth/`)**
+   - Login and Registration forms built with `react-hook-form` + `zod` validation and clear inline field errors.
+   - Integrates with DummyJSON (`POST /auth/login`, `GET /auth/me`, and simulated `POST /users/add` registration).
+   - Stores auth tokens exclusively in native secure storage via `react-native-keychain` (iOS Keychain / Android Keystore) — never in AsyncStorage.
+   - Displays the signed-in user's name in the header (`Hi, {firstName}`) and clears both Keychain credentials and RTK Query caches on logout.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+2. **Navigation (`src/navigation/`)**
+   - Separate `AuthNavigator` (`Login`, `Register`) and `MainNavigator` (`HomeTab`, `FavouritesTab`) switched automatically by `RootNavigator` after session bootstrap.
+   - Nested stacks (`HomeStack` and `FavouritesStack`) with strictly typed route params (`BookDetails: { workId: string }`).
 
-```sh
-# Using npm
+3. **Books Discovery & Smart Search Twist (`src/features/books/`)**
+   - **Home Discovery Feed:** Responsive 1-column (phone) / 2-column (tablet) card layout with cover images, Feather fallbacks, loading indicators, error state with Retry, and pull-to-refresh.
+   - **Smart Search:** Custom `useDebounce` (`400ms`) hook ensures Open Library `/search.json` is never queried on every keystroke, paired with scrollable category filter chips (`All`, `Fiction`, `Sci-Fi`, `Mystery`, `Fantasy`, `History`, `Biography`) and a dedicated zero-results empty state with a **Clear search & filters** button.
+   - **Book Details Screen:** Receives only `workId` in navigation params, fetches `/works/{workId}.json` and primary author metadata independently, normalizes polymorphic descriptions, and syncs the favourite toggle.
+
+4. **Persistent Favourites (`src/features/favourites/`)**
+   - Add or remove favourites from the Home feed, Details screen, or Favourites tab.
+   - Persisted across app restarts in `@react-native-async-storage/async-storage` and hydrated on startup.
+
+5. **Theme System & Persisted Dark Mode (`src/theme/`)**
+   - Centralized light/dark color palettes, spacing, radii, typography, and `48dp` minimum touch targets.
+   - Feather icons (`react-native-vector-icons/Feather`) used consistently across all screens.
+
+---
+
+## Prerequisites & Setup
+
+### 1. Environment Requirements
+- **Node.js:** `>= 22.11.0`
+- **React Native CLI** environment:
+  - **Android:** Android Studio, **JDK 17**, Android SDK (Platform 35 / Build-Tools), and a running Android Emulator or USB-debugged device.
+  - **iOS (macOS only):** Xcode, CocoaPods (`bundle exec pod install` in `ios/`).
+
+### 2. Install & Run
+```bash
+git clone <your-public-repo-url>
+cd ReadList
+npm install
+```
+
+Start Metro and launch the app:
+```bash
+# Start Metro bundler
 npm start
 
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
+# In a separate terminal, launch Android
 npm run android
 
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
-
-```sh
-# Using npm
+# Or on macOS for iOS
+cd ios && bundle exec pod install && cd ..
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
+### 3. Demo Credentials
+Because DummyJSON `POST /users/add` simulates user creation without persisting new accounts on its backend, use the built-in DummyJSON test account (also available via the **Fill Demo Credentials** button on the Login screen):
+- **Username:** `emilys`
+- **Password:** `emilyspass`
 
-```sh
-npx react-native spm update
+### 4. Quality & Test Commands
+```bash
+npx tsc --noEmit   # TypeScript type-check
+npm run lint       # ESLint check
+npm test           # Jest unit test suite
 ```
 
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
+---
 
-```sh
-npx react-native spm add --deintegrate
+## Screenshots
+
+> Add emulator screenshots to `docs/screenshots/` before final submission.
+
+| Login Screen | Home & Smart Search | Book Details |
+| :---: | :---: | :---: |
+| ![Login](./docs/screenshots/login.png) | ![Home](./docs/screenshots/home.png) | ![Details](./docs/screenshots/details.png) |
+
+| Favourites Tab | Smart Search Empty State | Dark Mode |
+| :---: | :---: | :---: |
+| ![Favourites](./docs/screenshots/favourites.png) | ![Empty State](./docs/screenshots/empty-search.png) | ![Dark Mode](./docs/screenshots/dark-mode.png) |
+
+---
+
+## Architecture Overview
+
+```text
+src/
+├── api/                  # RTK Query services (authApi, booksApi)
+├── components/           # Shared theme-aware UI primitives (AppButton, AppIcon, IconButton, StateView)
+├── features/
+│   ├── auth/             # LoginScreen, RegisterScreen, authSlice, authSchema, tokenStorage
+│   ├── books/            # HomeScreen, BookDetailsScreen, BookCard, SearchBar, FilterChips, useDebounce, bookUtils
+│   └── favourites/       # FavouritesScreen, favouritesSlice, favouritesStorage
+├── navigation/           # RootNavigator, AuthNavigator, MainNavigator, strictly typed route param lists
+├── store/                # Redux Toolkit store configuration and typed hooks
+├── theme/                # Design tokens (light/dark), themeSlice, AsyncStorage persistence, useTheme
+└── __tests__/            # Jest unit tests (Zod schemas, favourites reducer, bookUtils, useDebounce)
 ```
 
-#### Using CocoaPods instead
+### State Management Choice
+**Redux Toolkit + RTK Query** was selected over manual `createAsyncThunk` boilerplate or Redux-Saga:
+- **Search caching & deduplication:** When the user switches between filter chips (`Fiction`, `Sci-Fi`, `Mystery`) or re-types a recent query, RTK Query serves cached results instantly while managing `isLoading`, `isFetching`, and `isError` states automatically.
+- **Clean separation:** Server state (`authApi`, `booksApi`) stays cleanly separated from local persisted client state (`authSlice`, `favouritesSlice`, `themeSlice`).
 
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
+---
 
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
-```
+## Key Decisions
 
-To switch an existing app from Swift Package Manager to CocoaPods, run:
+1. **RTK Query + Debounced Query Parameters for Smart Search**  
+   Rather than firing API requests on every `onChangeText` event or manually tracking abort controllers inside thunks, `HomeScreen` pipes user input through `useDebounce(..., 400)` and passes `{ query: debouncedSearch, filterId }` as the cache key to `useSearchBooksQuery`. This guarantees network calls only fire after typing pauses and gives instant tab/filter switching via RTK Query's normalized cache.
 
-```sh
-npx react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
+2. **Strict Security Boundary Between Keychain and AsyncStorage**  
+   Authentication tokens (`accessToken`) are stored exclusively with `react-native-keychain` (backed by Android Keystore / iOS Keychain) in `src/features/auth/tokenStorage.ts`. Non-sensitive user preferences (saved reading list and dark/light theme mode) use `@react-native-async-storage/async-storage`. On logout, Keychain credentials and RTK Query caches are cleared together.
 
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+3. **ID-Only Details Navigation & Open Library Response Normalization**  
+   `BookDetailsScreen` receives only `{ workId: string }` in route params rather than passing the full search result object. Because Open Library's `/works/{id}.json` endpoint returns `description` inconsistently (either a plain string or `{ value: string }`) and separates author names behind `/authors/{id}.json` references, `booksApi.getBookDetails` uses a custom `queryFn` and `normalizeDescription` helper to handle both shapes safely and resolve primary author names gracefully without crashing when optional fields are missing.
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+4. **Centralized Design Tokens Powering Persisted Dark Mode**  
+   All colors, spacing, radii, typography, and `48dp` minimum touch targets live in `src/theme/tokens.ts` and are exposed via `useTheme()`. React Navigation's `NavigationContainer` theme is synchronized with the same Redux `themeSlice` state so headers, tab bars, status bar, and cards switch cleanly in unison and persist across restarts.
