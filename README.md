@@ -44,7 +44,7 @@
 
 ### 2. Install & Run
 ```bash
-git clone <your-public-repo-url>
+git clone https://github.com/jisfaazahmed/ReadList.git
 cd ReadList
 npm install
 ```
