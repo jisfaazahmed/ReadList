@@ -22,13 +22,13 @@ jest.mock('@react-native-async-storage/async-storage', () => {
   };
 });
 
-jest.mock('react-native-keychain', () => ({
-  setGenericPassword: jest.fn().mockResolvedValue(true),
-  getGenericPassword: jest.fn().mockResolvedValue(false),
-  resetGenericPassword: jest.fn().mockResolvedValue(true),
+jest.mock('expo-secure-store', () => ({
+  setItemAsync: jest.fn().mockResolvedValue(undefined),
+  getItemAsync: jest.fn().mockResolvedValue(null),
+  deleteItemAsync: jest.fn().mockResolvedValue(undefined),
 }));
 
-jest.mock('react-native-vector-icons/Feather', () => {
+jest.mock('@expo/vector-icons/Feather', () => {
   const React = require('react');
   const { Text } = require('react-native');
   return function MockFeather(props) {

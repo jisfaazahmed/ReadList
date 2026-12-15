@@ -1,23 +1,15 @@
-import * as Keychain from 'react-native-keychain';
+import * as SecureStore from 'expo-secure-store';
 
-const AUTH_SERVICE = 'com.readlist.auth';
-const AUTH_ACCOUNT = 'authToken';
+const AUTH_TOKEN_KEY = 'readlist_auth_token';
 
 export async function saveAuthToken(token: string): Promise<void> {
-  await Keychain.setGenericPassword(AUTH_ACCOUNT, token, {
-    service: AUTH_SERVICE,
-  });
+  await SecureStore.setItemAsync(AUTH_TOKEN_KEY, token);
 }
 
 export async function getAuthToken(): Promise<string | null> {
   try {
-    const credentials = await Keychain.getGenericPassword({
-      service: AUTH_SERVICE,
-    });
-    if (credentials && typeof credentials.password === 'string') {
-      return credentials.password;
-    }
-    return null;
+    const token = await SecureStore.getItemAsync(AUTH_TOKEN_KEY);
+    return token ?? null;
   } catch {
     return null;
   }
@@ -25,7 +17,7 @@ export async function getAuthToken(): Promise<string | null> {
 
 export async function clearAuthToken(): Promise<void> {
   try {
-    await Keychain.resetGenericPassword({ service: AUTH_SERVICE });
+    await SecureStore.deleteItemAsync(AUTH_TOKEN_KEY);
   } catch {
     // Best-effort clear on logout.
   }

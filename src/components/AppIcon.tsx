@@ -1,5 +1,5 @@
 import React from 'react';
-import Feather from 'react-native-vector-icons/Feather';
+import Feather from '@expo/vector-icons/Feather';
 import type { ComponentProps } from 'react';
 import { StyleProp, TextStyle } from 'react-native';
 

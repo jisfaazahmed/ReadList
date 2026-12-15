@@ -1,4 +1,17 @@
 {
-  "name": "ReadList",
-  "displayName": "ReadList"
+  "expo": {
+    "name": "ReadList",
+    "slug": "readlist",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.readlist"
+    },
+    "android": {
+      "package": "com.readlist"
+    }
+  }
 }
