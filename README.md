@@ -14,8 +14,8 @@
 1. **Authentication & Validation (`src/features/auth/`)**
    - Login and Registration forms built with `react-hook-form` + `zod` validation and clear inline field errors.
    - Integrates with DummyJSON (`POST /auth/login`, `GET /auth/me`, and simulated `POST /users/add` registration).
-   - Stores auth tokens exclusively in native secure storage via `react-native-keychain` (iOS Keychain / Android Keystore) — never in AsyncStorage.
-   - Displays the signed-in user's name in the header (`Hi, {firstName}`) and clears both Keychain credentials and RTK Query caches on logout.
+   - Stores auth tokens exclusively in native secure storage via `expo-secure-store` (Android Keystore / iOS Keychain) — never in AsyncStorage.
+   - Displays the signed-in user's name in the header (`Hi, {firstName}`) and clears both SecureStore credentials and RTK Query caches on logout.
 
 2. **Navigation (`src/navigation/`)**
    - Separate `AuthNavigator` (`Login`, `Register`) and `MainNavigator` (`HomeTab`, `FavouritesTab`) switched automatically by `RootNavigator` after session bootstrap.
@@ -32,7 +32,7 @@
 
 5. **Theme System & Persisted Dark Mode (`src/theme/`)**
    - Centralized light/dark color palettes, spacing, radii, typography, and `48dp` minimum touch targets.
-   - Feather icons (`react-native-vector-icons/Feather`) used consistently across all screens.
+   - Feather icons (`@expo/vector-icons/Feather`) used consistently across all screens.
 
 ---
 
@@ -40,9 +40,7 @@
 
 ### 1. Environment Requirements
 - **Node.js:** `>= 22.11.0`
-- **React Native CLI** environment:
-  - **Android:** Android Studio, **JDK 17**, Android SDK (Platform 35 / Build-Tools), and a running Android Emulator or USB-debugged device.
-  - **iOS (macOS only):** Xcode, CocoaPods (`bundle exec pod install` in `ios/`).
+- **Expo Go** installed on your physical Android or iOS device (from Google Play Store / Apple App Store), or an Android Emulator / iOS Simulator.
 
 ### 2. Install & Run
 ```bash
@@ -51,18 +49,12 @@ cd ReadList
 npm install
 ```
 
-Start Metro and launch the app:
+Start the Expo development server:
 ```bash
-# Start Metro bundler
-npm start
-
-# In a separate terminal, launch Android
-npm run android
-
-# Or on macOS for iOS
-cd ios && bundle exec pod install && cd ..
-npm run ios
+npx expo start
 ```
+- **Physical device (recommended):** Open **Expo Go** and scan the QR code shown in the terminal (if your phone and PC are on different networks, run `npx expo start --tunnel`).
+- **USB Android device / Emulator:** Press `a` in the Expo CLI terminal or run `npm run android`.
 
 ### 3. Demo Credentials
 Because DummyJSON `POST /users/add` simulates user creation without persisting new accounts on its backend, use the built-in DummyJSON test account (also available via the **Fill Demo Credentials** button on the Login screen):
@@ -120,11 +112,11 @@ src/
 1. **RTK Query + Debounced Query Parameters for Smart Search**  
    Rather than firing API requests on every `onChangeText` event or manually tracking abort controllers inside thunks, `HomeScreen` pipes user input through `useDebounce(..., 400)` and passes `{ query: debouncedSearch, filterId }` as the cache key to `useSearchBooksQuery`. This guarantees network calls only fire after typing pauses and gives instant tab/filter switching via RTK Query's normalized cache.
 
-2. **Strict Security Boundary Between Keychain and AsyncStorage**  
-   Authentication tokens (`accessToken`) are stored exclusively with `react-native-keychain` (backed by Android Keystore / iOS Keychain) in `src/features/auth/tokenStorage.ts`. Non-sensitive user preferences (saved reading list and dark/light theme mode) use `@react-native-async-storage/async-storage`. On logout, Keychain credentials and RTK Query caches are cleared together.
+2. **Strict Security Boundary Between SecureStore and AsyncStorage**  
+   Authentication tokens (`accessToken`) are stored exclusively with `expo-secure-store` (backed by Android Keystore / iOS Keychain) under the alphanumeric key `readlist_auth_token` in `src/features/auth/tokenStorage.ts`. Non-sensitive user preferences (saved reading list and dark/light theme mode) use `@react-native-async-storage/async-storage`. On logout, SecureStore credentials and RTK Query caches are cleared together.
 
 3. **ID-Only Details Navigation & Open Library Response Normalization**  
    `BookDetailsScreen` receives only `{ workId: string }` in route params rather than passing the full search result object. Because Open Library's `/works/{id}.json` endpoint returns `description` inconsistently (either a plain string or `{ value: string }`) and separates author names behind `/authors/{id}.json` references, `booksApi.getBookDetails` uses a custom `queryFn` and `normalizeDescription` helper to handle both shapes safely and resolve primary author names gracefully without crashing when optional fields are missing.
 
-4. **Centralized Design Tokens Powering Persisted Dark Mode**  
-   All colors, spacing, radii, typography, and `48dp` minimum touch targets live in `src/theme/tokens.ts` and are exposed via `useTheme()`. React Navigation's `NavigationContainer` theme is synchronized with the same Redux `themeSlice` state so headers, tab bars, status bar, and cards switch cleanly in unison and persist across restarts.
+4. **Centralized Design Tokens Powering Persisted Dark Mode & Expo Go Portability**  
+   All colors, spacing, radii, typography, and `48dp` minimum touch targets live in `src/theme/tokens.ts` and are exposed via `useTheme()`. React Navigation's `NavigationContainer` theme is synchronized with the same Redux `themeSlice` state so headers, tab bars, status bar, and cards switch cleanly in unison and persist across restarts. Running on **Expo SDK 58 (Expo Go)** keeps native security (`expo-secure-store`) and Feather icons (`@expo/vector-icons/Feather`) intact while allowing rapid testing on a real device without heavy local Gradle/NDK build overhead.
