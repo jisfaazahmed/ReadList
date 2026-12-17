@@ -72,15 +72,13 @@ npm test           # Jest unit test suite
 
 ## Screenshots
 
-> Add emulator screenshots to `docs/screenshots/` before final submission.
-
 | Login Screen | Home & Smart Search | Book Details |
 | :---: | :---: | :---: |
-| ![Login](./docs/screenshots/login.png) | ![Home](./docs/screenshots/home.png) | ![Details](./docs/screenshots/details.png) |
+| <img src="./docs/screenshots/login.jpg" alt="Login Screen" width="220" /> | <img src="./docs/screenshots/home.jpg" alt="Home Screen" width="220" /> | <img src="./docs/screenshots/details.jpg" alt="Book Details Screen" width="220" /> |
 
 | Favourites Tab | Smart Search Empty State | Dark Mode |
 | :---: | :---: | :---: |
-| ![Favourites](./docs/screenshots/favourites.png) | ![Empty State](./docs/screenshots/empty-search.png) | ![Dark Mode](./docs/screenshots/dark-mode.png) |
+| <img src="./docs/screenshots/favourites.jpg" alt="Favourites Screen" width="220" /> | <img src="./docs/screenshots/empty-search.jpg" alt="Smart Search Empty State" width="220" /> | <img src="./docs/screenshots/dark-mode.jpg" alt="Dark Mode Screen" width="220" /> |
 
 ---
 
